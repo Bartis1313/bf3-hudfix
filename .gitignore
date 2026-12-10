@@ -1,5 +1,6 @@
 vcpkg_installed/
 hudfix/
 Release/
+Release2013/
 Debug/
 *.user

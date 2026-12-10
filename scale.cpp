@@ -108,7 +108,7 @@ namespace hudfix
             return (color & 0x00FFFFFF) | (alpha << 24);
         }
 
-        // the ctor picks a 1024 or 2048 glyph cache on its last arg, UIEngine create sub_1770A80 always passes 1
+        // the ctor picks a 1024 or 2048 glyph cache on its last arg, UIEngine create sub_1818CA0 always passes 1
         // resizing the live cache instead re-rasterizes glyphs that queued text still points at, which flickers
         void* __fastcall hkScaleformRendererCtor(void* _this, void*, void* a2, void* a3, bool)
         {
@@ -239,7 +239,7 @@ namespace hudfix
             movie->setViewport(&view);
         }
 
-        // toMovie is the Flash icon path (sub_955B20)
+        // toMovie is the Flash icon path (sub_A33AE0)
         // the original only converts below 720p
         bool __fastcall hkUpdatePosition(void* _this, void*, float dt, fb::Vec2* pos, bool toMovie)
         {
@@ -293,7 +293,7 @@ namespace hudfix
         constexpr unsigned short DISPLAY_XSCALE = 0x8, DISPLAY_YSCALE = 0x10, DISPLAY_ALPHA = 0x20; // GFxDisplayInfo::m_varsSet
         thread_local bool t_flagPass = false; // inside the capture point tags Flash icon pass
 
-        // UI3dIconComp's Flash icons (sub_955B20): each icon's clip gets a GFxDisplayInfo with its distance scale and alpha
+        // UI3dIconComp's Flash icons (sub_A33AE0): each icon's clip gets a GFxDisplayInfo with its distance scale and alpha
         void* __fastcall hkIconPass(void* _this, void*, float dt)
         {
             const char* const* data = *reinterpret_cast<const char* const* const*>(static_cast<char*>(_this) + 4);
@@ -381,7 +381,7 @@ namespace hudfix
             return result;
         }
 
-        // man down and revive icons are centered on m_pos (icon row sub_918450)
+        // man down and revive icons are centered on m_pos (icon row sub_9F6440)
         fb::Vec2* __fastcall hkDrawFromAtlas(void* _this, void*, fb::Vec2* outSize, const fb::UIHudIconDrawParams* params, float time, float pad, float rotation)
         {
             if (t_scope != Scope::Icons || (params->m_icon != fb::UIHudIcon_PlayerDead && params->m_icon != fb::UIHudIcon_Revive))

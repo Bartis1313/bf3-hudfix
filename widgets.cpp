@@ -63,7 +63,7 @@ namespace hudfix
 
         constexpr unsigned int WIDGET_MANAGED = 0x40;
         constexpr unsigned short VARS_TRANSFORM = 0x1 | 0x2 | 0x8 | 0x10;
-        constexpr unsigned short VARS_ALPHA = 0x20; // SetDisplayInfo sub_12F0240: m_alpha in percent
+        constexpr unsigned short VARS_ALPHA = 0x20; // SetDisplayInfo sub_13985C0: m_alpha in percent
         constexpr unsigned short VARS_VISIBLE = 0x40;
         
         // for chase veh crosshair
@@ -106,7 +106,7 @@ namespace hudfix
         };
         BlendSave g_blendSaves[MAX_SHAPES];
         int g_blendSaveCount = 0;
-        // GFxASCharacter m_asFlags (GetAcceptAnimMoves sub_1316D40)
+        // GFxASCharacter m_asFlags (GetAcceptAnimMoves sub_13BF0C0)
         constexpr unsigned int ACCEPT_ANIM_MOVES = 0x1000;
 
         enum WidgetType
@@ -2649,13 +2649,17 @@ namespace hudfix
 
         void __fastcall hkInitializeScreen(fb::UIScreenManager* _this, void*, const char* name)
         {
-            linkHudList();
             for (fb::UIScreenData** s = _this->m_screensBegin; s != _this->m_screensEnd; ++s)
             {
                 if (!*s || std::strcmp((*s)->m_instanceName, name) != 0)
                     continue;
 
-                if (hasWidget(*s, HUD_LIST_NAMES[0]) && _this->m_rootMovie)
+                if (!hasWidget(*s, HUD_LIST_NAMES[0]))
+                    continue;
+
+                // the page's partition is loaded and its imports are resolved by now
+                linkHudList();
+                if (_this->m_rootMovie)
                     createHudListClip(_this->m_rootMovie->m_movieView, *s);
             }
             oInitializeScreen(_this, name);

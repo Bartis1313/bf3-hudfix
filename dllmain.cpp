@@ -3,7 +3,16 @@
 #include <Windows.h>
 #include <cstring>
 
+#ifdef BF3_2013
 #pragma comment(linker, "/export:getBuildInfo=Engine_BuildInfo_orig.getBuildInfo")
+#else
+// since 10.12.2026 the game no longer ships dlls for bf3
+extern "C" __declspec(dllexport) void* getBuildInfo()
+{
+    return *reinterpret_cast<void**>(OFF_g_buildInfo);
+}
+#endif
+
 namespace
 {
     // UIMovieInstance::onViewResized sub esp, 48h / push ebx

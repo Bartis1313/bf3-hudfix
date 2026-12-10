@@ -50,7 +50,7 @@ namespace hudfix
 
         const double CAPTURE_PROGRESS_EPSILON = 0.0;
 
-        // man down's onHealthHasChanged sub_7BC6C0 switches to revive on the health update that brings the soldier back,
+        // man down's onHealthHasChanged sub_89BE90 switches to revive on the health update that brings the soldier back,
         // so the revive state only sees the next one. Without another update it never leaves
         // credits gm_fix
         void __fastcall hkReviveEnter(fb::HealthModuleState* _this, void*)

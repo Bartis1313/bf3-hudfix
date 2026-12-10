@@ -5,6 +5,8 @@
 #include <cstddef>
 #include <cstdint>
 
+// OLD
+#ifdef BF3_2013
 #define OFF_g_dxRenderer 0x023577D4
 #define OFF_g_visualEnvironmentManager 0x023B6844 // VisualEnvironmentManager*
 #define OFF_VisualEnvironmentManager_update 0x01797FD0 // thiscall (const void* 0x480 bytes) retn 4: only when m_dirty (cleared after) resets +0xA10 and lerps every state into it
@@ -33,6 +35,37 @@
 #define OFF_g_clientGameContext 0x02380B58 // ClientGameContext* global
 #define OFF_ClientPlayerManager_getPlayer 0x00FDCB40 // thiscall (id) -> ClientPlayer*, null past the player count
 #define OFF_fovMultiplier 0x00F87720 // Level::thiscall () -> float (st0): 1.0 when not m_isMultiplayer (sub_118DAA0) or m_isCoop (sub_118DAC0), else GameRenderSettings +0x28
+#else
+#define OFF_g_buildInfo 0x022B2860 // IBuildInfo*: the exe's own (0x22B28A8) until sub_49A820 loads Engine.BuildInfo_Win32_retail_dll.dll and stores its getBuildInfo()
+#define OFF_g_dxRenderer 0x02357854
+#define OFF_g_visualEnvironmentManager 0x023B82F4 // VisualEnvironmentManager*
+#define OFF_VisualEnvironmentManager_update 0x01842CA0 // thiscall (const void* 0x480 bytes) retn 4: only when m_dirty (cleared after) resets +0xA10 and lerps every state into it
+#define OFF_ColorCorrection_refresh 0x01F1FE10 // thiscall (ColorCorrectionState*) retn 4, this = the component's m_bindings: rereads the state from the data's fields
+#define OFF_vt_ColorCorrectionComponent 0x0216EE38 // ctor sub_C9A750 sets VisualEnvironmentState::m_colorCorrection (entity +0x5C) to its state
+#define OFF_SunFlare_refresh 0x02007180 // thiscall (SunFlareState*) retn 4, this = the component's m_bindings, same for the sun flare
+#define OFF_vt_SunFlareComponent 0x0216F408 // ctor sub_C9AC50 sets VisualEnvironmentState::m_sunFlare (entity +0x6C) to its state
+#define OFF_InternalDatabasePartition_onPartitionLoaded 0x004D5920
+#define OFF_InternalDatabasePartition_releaseInstances 0x004E49B0 // thiscall (int unused) retn 4, vtable 0x2073148 slot 1: releases every instance (+0x3C..+0x40) as the partition unloads
+#define OFF_g_shaderSystem 0x02356D10 // IShaderSystem* (DxShaderSystem): ShaderDatabase* vector at +0xC..+0x10 (addDatabase sub_6A55C0, vtable 0x2098208 slot 17); getPath slot 1, getSettings slot 3
+#define OFF_g_meshVariationManager 0x023B5388 // MeshVariationManager*, the render materials (SurfaceShaderInstance parameter blocks) of every mesh variation, built by onDatabaseLoading sub_17E8640
+#define OFF_MeshSet_preRegistration 0x017DFAB0 // thiscall (compartment) retn 4: once per loaded mesh render data, layout +0x10 (bounding min +0x10, max +0x20, name +0x58)
+#define OFF_MemoryArena_alloc 0x0041BE10 // thiscall (size, align) retn 8
+#define OFF_ShaderParameterBlock_setVector 0x00693E80 // thiscall (index, handle, const Vec4* aligned) retn 0Ch: the engine sets block vectors again with it, bf-visual-editor holds its edits here
+#define OFF_Environment_getMemoryInfo 0x004AAC50 // cdecl (unsigned* total, unsigned* available): psapi GetPerformanceInfo; PerfOverlay::update sub_66FA30 (vtable 0x208EED4 slot 3) calls it every frame
+#define OFF_HealthModuleStateRevive_enter 0x0088F8B0 // thiscall (): clientHealthModule revive state, vtable 0x2116D00 slot 25; reviveSoldier sub_88AD30, "Revive" sound state
+#define OFF_getLocalPlayer 0x00887C50 // cdecl () -> ClientPlayer*
+#define OFF_ClientPlayer_getSoldier 0x00D00DE0 // thiscall () -> ClientSoldierEntity*: the weak pointer at +0x3C0, null when not on foot
+#define OFF_ClientSoldierWeaponsComponent_currentWeapon 0x00D6BA90 // thiscall () -> ClientSoldierWeapon*: list at +0xBC by the weapon handler's index
+#define OFF_ClientSoldierWeapon_vtable 0x02178E18 // dtor sub_D62EC0; init sub_D647E0 builds an attachment holder per socket (sub_D5A4C0)
+#define OFF_ClientSoldierWeapon_renderFov 0x00D4CFA0 // thiscall (bool zoomed) retn 4 -> float (st0): RenderFov, or when zoomed the zoom modifier's ZoomRenderFov (+0x12C -> +8) / the data's
+#define OFF_AttachmentHolder_draw 0x00D60AB0 // thiscall (bool 1p, bool zoomed, pose*, draw list*, bool) retn 14h: every frame, the record transforms on the holder's bone into the draw list (sub_D60940)
+#define OFF_ClientSoldierAimingSimulation_updateZoom 0x00DFE3D0 // thiscall (4 dwords) retn 10h: sets the camera fov from the zoom level when it changes
+#define OFF_SoldierAimer_update 0x00DFA900 // thiscall (AimingInput*) retn 4: turns the frame's input into yaw / pitch with the input's look speed, sub_DFFB80 only
+#define OFF_g_cameraManager 0x0237E5EC // ClientCameraManager*
+#define OFF_g_clientGameContext 0x0237465C // ClientGameContext* global
+#define OFF_ClientPlayerManager_getPlayer 0x00CFBF50 // thiscall (id) -> ClientPlayer*, null past the player count
+#define OFF_fovMultiplier 0x00CA2450 // Level::thiscall () -> float (st0): 1.0 when not m_isMultiplayer (sub_1290C40) or m_isCoop (sub_1290C60), else GameRenderSettings +0x28
+#endif
 
 namespace vfunc
 {
@@ -217,13 +250,13 @@ namespace fb
 		EastlVector<DataContainer*> m_instances; //0x003C
 	};
 
-	// updateZoom sub_10D5590 (and activate sub_10D2390, deactivate sub_10D2490, sub_104EB30) set the camera fov to level
+	// updateZoom sub_DFE3D0 (and activate sub_DFB160, deactivate sub_DFB260, sub_D70B80) set the camera fov to level
 	class ZoomLevelData : public DataContainer
 	{
 	public:
 		float m_fieldOfView; //0x0008 55 on the unzoomed level
 		float m_dispersionMultiplier; //0x000C
-		float m_lookSpeedMultiplier; //0x0010 type info field table 0x2436F48
+		float m_lookSpeedMultiplier; //0x0010 type info field table 0x242E218
 		char _0x0014[0x46];
 		bool m_allowFieldOfViewScaling; //0x005A
 		char _0x005B[0x1];
@@ -235,7 +268,7 @@ namespace fb
 		Array<ZoomLevelData*> m_zoomLevels; //0x0008 [0] unzoomed
 	};
 
-	// sub_10D6D10 hands the aimer sub_10D1B30
+	// sub_DFFB80 hands the aimer sub_DFA900
 	struct AimingInput
 	{
 		char _0x0000[0x1C];
@@ -249,7 +282,7 @@ namespace fb
 		SoldierAimingSimulationData* m_data; //0x0000
 		char _0x0004[0x2C];
 		AimingInput m_input; //0x0030
-		int m_zoomLevel; //0x00F0 updateZoom sub_10D5590: 0 unzoomed, else the weapon's zoom level (ADS, scope)
+		int m_zoomLevel; //0x00F0 updateZoom sub_DFE3D0: 0 unzoomed, else the weapon's zoom level (ADS, scope)
 		char _0x00F4[0xC];
 		float m_fovMultiplier; //0x0100 times the zoom level's FieldOfView in updateZoom
 		float m_fovTransitionTime; //0x0104 what updateZoom last asked the camera to take
@@ -269,7 +302,7 @@ namespace fb
 		bool m_active;
 	};
 
-	// updateZoom requests its fov with slot 4, the camera update sub_109E490 renders getFov
+	// updateZoom requests its fov with slot 4, the camera update sub_DC3E30 renders getFov
 	class ClientCameraManager
 	{
 	public:
@@ -283,7 +316,7 @@ namespace fb
 		}
 	};
 
-	// what sub_1038E90 keeps per socket
+	// what sub_D5A4C0 keeps per socket
 	struct AttachmentHolder
 	{
 		int m_bone1p; //0x0000 index into the 1p pose bones, -1 for none
@@ -297,7 +330,7 @@ namespace fb
 		char _0x0024[0x7C];
 	};//Size=0x00A0
 
-	// what MeshSet preRegistration sub_1737740 gets of a loaded mesh's render data
+	// what MeshSet preRegistration sub_17DFAB0 gets of a loaded mesh's render data
 	struct MeshSetLayout
 	{
 		char _0x0000[0x10];
@@ -315,12 +348,12 @@ namespace fb
 		MeshSetLayout* m_layout; //0x0010
 	};
 
-	// sub_103F350 puts the transform on the weapon bone every frame
+	// sub_D60AB0 puts the transform on the weapon bone every frame
 	struct alignas(16) AttachmentRecord
 	{
 		MeshSet* m_meshSet; //0x0000
-		struct MeshVariationSet* m_variation; //0x0004 variation 0 (sub_10323C0)
-		unsigned short m_renderInstance; //0x0008 sub_173C100
+		struct MeshVariationSet* m_variation; //0x0004 variation 0 (sub_D53570)
+		unsigned short m_renderInstance; //0x0008 sub_17E4470
 		char _0x000A[0x6];
 		float m_transform[16]; //0x0010 the socket's Transform (WeaponRegularSocketObjectData +0x20), copied at spawn
 	};//Size=0x0050
@@ -333,7 +366,7 @@ namespace fb
 		AttachmentHolder* m_holdersBegin; //0x0048
 		AttachmentHolder* m_holdersEnd; //0x004C
 		char _0x0050[0xF4];
-		ClientSoldierAimingSimulation* m_aiming; //0x0144 sub_102C110, updated by sub_10D6D10
+		ClientSoldierAimingSimulation* m_aiming; //0x0144 sub_D4CE90, updated by sub_DFFB80
 	};
 
 	class ClientSoldierWeaponsComponent
@@ -353,14 +386,14 @@ namespace fb
 	{
 	public:
 		char _0x0000[0x20];
-		float m_health; //0x0020 getHealth sub_F87BB0 (entity vtable slot 53)
+		float m_health; //0x0020 getHealth sub_CA2E40 (entity vtable slot 53)
 		char _0x0024[0x54];
 		int m_teamId; //0x0078
 		char _0x007C[0x2E0];
 		ClientSoldierWeaponsComponent* m_weapons; //0x035C
 	};
 
-	// SoldierBulletHit onMessage sub_109AAB0
+	// SoldierBulletHit onMessage sub_DC0240
 	class ClientSoldierComponent
 	{
 	public:
@@ -436,7 +469,7 @@ namespace fb
 			return reinterpret_cast<ClientSoldierEntity*(__thiscall*)(ClientPlayer*)>(OFF_ClientPlayer_getSoldier)(this);
 		}
 
-		// getLocalPlayer sub_FDF0E0 reads the player manager's local player without checking the manager, which only
+		// getLocalPlayer sub_CFE860 reads the player manager's local player without checking the manager, which only
 		// exists in a level
 		static ClientPlayer* GetLocal()
 		{
@@ -462,7 +495,7 @@ namespace fb
 		char _0x0004[0x18];
 		ClientSoldierHealthModule* m_module; //0x001C
 
-		// revive state sub_7BC590
+		// revive state sub_89BD60
 		VFUNC(void, onHealthHasChanged, 28, (float oldHealth), (this, oldHealth))
 	};
 
@@ -481,7 +514,7 @@ namespace fb
 		void* m_device; //0x00D8 ID3D11Device*
 		void* m_context; //0x00DC ID3D11DeviceContext*, the immediate one
 		char _0x00E0[0xC0];
-		ScreenViewport m_viewport; //0x01A0 getScreenInfo sub_6A8BA0, the rect every UI component reads
+		ScreenViewport m_viewport; //0x01A0 getScreenInfo sub_6A90F0, the rect every UI component reads
 
 		static DxRenderer* GetInstance()
 		{
@@ -508,7 +541,7 @@ namespace fb
 		char* m_Name; //0x0008
 	};
 
-	// a profile setting's range: UISettingsComp builds its slider from these (sub_906B90)
+	// a profile setting's range: UISettingsComp builds its slider from these (sub_9E4D10)
 	class ProfileOptionDataFloat : public Asset
 	{
 	public:
@@ -562,7 +595,7 @@ namespace fb
 	{
 	};
 
-	// sent to the list widget by sub_88A350 (ListIndex, NavigationType, ... as members of the row data)
+	// sent to the list widget by sub_96B320 (ListIndex, NavigationType, ... as members of the row data)
 	class UINestedListDataBinding : public UIDataBinding
 	{
 	public:
@@ -712,7 +745,7 @@ namespace fb
 		char _0x0024[0x1C];
 	};//Size=0x0040
 
-	// DxShaderDatabase vtable 0x209841C job sub_69E690
+	// DxShaderDatabase vtable 0x209847C job sub_69EBE0
 	class DxShaderDatabase
 	{
 	public:
@@ -729,7 +762,7 @@ namespace fb
 	{
 	public:
 		char _0x0000[0xC];
-		DxShaderDatabase** m_databasesBegin; //0x000C addDatabase sub_6A5070 (vtable 0x20981A8 slot 17)
+		DxShaderDatabase** m_databasesBegin; //0x000C addDatabase sub_6A55C0 (vtable 0x2098208 slot 17)
 		DxShaderDatabase** m_databasesEnd; //0x0010
 
 		static DxShaderSystem* GetInstance()
@@ -787,7 +820,7 @@ namespace fb
 		unsigned int m_instanceCount; //0x000C
 	};
 
-	// node key: variation hash | MeshAsset NameHash << 32 (getMeshVariation sub_17398C0)
+	// node key: variation hash | MeshAsset NameHash << 32 (getMeshVariation sub_17E1C30)
 	struct MeshVariationNode
 	{
 		unsigned long long key; //0x0000
@@ -798,7 +831,7 @@ namespace fb
 	struct MeshVariationManager
 	{
 		char _0x0000[0x20];
-		void* heap; //0x0020 sub_17402D0 allocs
+		void* heap; //0x0020 sub_17E8640 allocs
 		char _0x0024[0x4];
 		MeshVariationNode** buckets; //0x0028
 		unsigned int bucketCount; //0x002C

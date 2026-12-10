@@ -79,7 +79,7 @@ namespace hudfix
         };
         std::vector<ProxyCandidate> g_candidates;
 
-        // sub_1038E90 copies it
+        // sub_D5A4C0 copies it
         constexpr int MAX_LIVE_RECORDS = 256;
         struct LiveRecord
         {

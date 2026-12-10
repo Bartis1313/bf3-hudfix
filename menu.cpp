@@ -383,7 +383,7 @@ namespace hudfix
             reinterpret_cast<DestroyFn>(OFF_UIDataValue_destroy)(&scalar);
         }
 
-        // sub_906A70: key, Highlighted, SubItems {Index, Label}
+        // sub_9E4BF0: key, Highlighted, SubItems {Index, Label}
         constexpr size_t SCRATCH_SIZE = 0x100000; // test, if crash at alloc, then this is the cause
 
         void fillRow(const Row& row, fb::UIDataValue* value)
@@ -704,7 +704,7 @@ namespace hudfix
                 setArray(binding->m_NestedLists, rows);
                 binding->m_ListIndex = 5 + tab; // after the game's lists
                 binding->m_KeepScrollOffset = true;
-                // too many rows for the List_01 mask, sent as "UseScrollBar" by sub_88A350 for mouse scrolling
+                // too many rows for the List_01 mask, sent as "UseScrollBar" by sub_96B320 for mouse scrolling
                 binding->m_UseScrollBar = true;
                 binding->m_NavigationType = fb::sendEventTopBottom;
 
@@ -884,9 +884,11 @@ namespace hudfix
     void linkHudList()
     {
         HudList& h = g_hudList;
-        if (!h.lists[0] || h.lists[0]->m_WidgetAsset == h.main->m_WidgetAsset)
+        if (!h.lists[0])
             return;
 
+        // prevent crash on clone
+        const bool stale = h.lists[0]->m_WidgetAsset != h.main->m_WidgetAsset || (h.tabs && h.tabs->m_WidgetAsset != h.mainTabs->m_WidgetAsset);
         if (h.tabs)
         {
             h.tabs->m_WidgetAsset = h.mainTabs->m_WidgetAsset;
@@ -906,7 +908,9 @@ namespace hudfix
                 row.m_DefaultHighlighted = h.templateRow->m_DefaultHighlighted;
             }
         }
-        log("{} HUD lists linked, widget asset {}", HUD_LIST_COUNT, static_cast<const void*>(h.main->m_WidgetAsset));
+        if (stale)
+            log("{} HUD lists linked, widget asset {}, tabs {}", HUD_LIST_COUNT, static_cast<const void*>(h.main->m_WidgetAsset),
+                static_cast<const void*>(h.tabs ? h.tabs->m_WidgetAsset : nullptr));
     }
 
     int hudTab()

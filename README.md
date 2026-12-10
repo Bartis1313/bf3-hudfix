@@ -119,29 +119,20 @@ All options live in the game's **Gameplay** options tab, split into HUD, AIM, TA
 in your game profile next to the rest of the gameplay settings (keys `HudFixAuto`, `HudFixScale`, `HudFixMinimap`,
 ...), so there is no extra config file, and they are applied like the game's own settings.
 
-## Download
+## Download and install 
 
-No need to build it yourself: prebuilt DLLs are in the [`build`](build) folder.
+Get the files from [release tab](https://github.com/Bartis1313/bf3-hudfix/releases/).
 
-- `Engine.BuildInfo_Win32_Retail_dll.dll` - hudfix
-- `Engine_BuildInfo_orig.dll` - the game's original `Engine.BuildInfo_Win32_Retail_dll.dll`, renamed
 
-Back up the game's `Engine.BuildInfo_Win32_Retail_dll.dll`, then copy both files into the Battlefield 3 folder
-(e.g. `C:\Program Files\EA Games\Battlefield 3`) and overwrite. That's the whole install; the steps below are only
-needed for a DLL you built yourself.
+The game loads `Engine.BuildInfo_Win32_Retail_dll.dll` from its folder (e.g. `C:\Program Files\EA Games\Battlefield 3`);
+hudfix takes that name. A log is written to `Documents\Battlefield 3\hudfix.log`.
 
-## Install
+**2026 version**: copy the hudfix DLL next to `bf3.exe`. The update stopped shipping a DLL of that name, but the game
+still loads it when it is there. To uninstall, delete it.
 
-hudfix is a proxy for `Engine.BuildInfo_Win32_Retail_dll.dll`.
-
-1. In the Battlefield 3 folder, rename the original `Engine.BuildInfo_Win32_Retail_dll.dll` to
-   `Engine_BuildInfo_orig.dll`. hudfix forwards `getBuildInfo` to it.
-2. Copy the built `Engine.BuildInfo_Win32_Retail_dll.dll` into the Battlefield 3 folder.
-3. Start the game. A log is written to `Documents\Battlefield 3\hudfix.log`.
-
-To uninstall, delete the hudfix DLL and rename `Engine_BuildInfo_orig.dll` back.
-
-Only the retail `bf3.exe` 1.6.0.0 is supported; every hook is a fixed address in that build.
+**2013 version**: rename the game's `Engine.BuildInfo_Win32_Retail_dll.dll` to `Engine_BuildInfo_orig.dll` (hudfix
+forwards `getBuildInfo` to it), then copy the hudfix DLL in its place. To uninstall, delete the hudfix DLL and rename
+`Engine_BuildInfo_orig.dll` back.
 
 ## Build
 
@@ -149,8 +140,8 @@ Requirements: Visual Studio and [vcpkg](https://vcpkg.io) with MSBuild integrati
 The only dependency is [MinHook](https://github.com/TsudaKageyu/minhook), installed from `vcpkg.json`
 (`x86-windows-static`).
 
-Open `hudfix.sln` and build **Release | Win32**. The DLL lands in `Release\`; nothing copies it to the game folder
-for you.
+Open `hudfix.sln` and build **Release | x86** for the 2026 version or **Release2013 | x86** for the 2013 one (it defines
+`BF3_2013`). The DLL lands in `Release\` or `Release2013\`; nothing copies it to the game folder for you.
 
 ## Few notes on the implementation
 Menu code might be ghetto, because getting edits on scaleform is extremely painful...
